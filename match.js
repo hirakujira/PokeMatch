@@ -1,15 +1,18 @@
 const minValue = 0.1;
 const maxValues = { height: 2000, weight: 999.9 };
 
-function randomMeasurements() {
-  // 小數位選 1 到 9，讓兩個欄位都能示範小數輸入。
+function randomMeasurements(random = Math.random) {
+  // 以 0.1 為單位抽樣，讓上下限都能出現。
   const example = (min, max) => {
-    const integer = min + Math.floor(Math.random() * (max - min + 1));
-    return integer + (1 + Math.floor(Math.random() * 9)) / 10;
+    const first = Math.ceil(min * 10);
+    const last = Math.floor(max * 10);
+    return (first + Math.floor(random() * (last - first + 1))) / 10;
   };
-  const height = example(155, 185);
-  const center = Math.round(64 + (height - 170) * 0.8);
-  return { height, weight: example(center - 5, center + 5) };
+  const height = example(120, 200);
+  // 讓範例體重隨身高調整，避免把最矮和最重的數值配在一起。
+  const metersSquared = (height / 100) ** 2;
+  const weight = example(Math.max(35, 19 * metersSquared), Math.min(110, 28 * metersSquared));
+  return { height, weight };
 }
 
 function normalizeMeasurement(value) {

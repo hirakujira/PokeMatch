@@ -12,14 +12,25 @@ const { pokedex, randomMeasurements, capMeasurement, parseMeasurement, findClose
   source + "\n({ pokedex, randomMeasurements, capMeasurement, parseMeasurement, findClosest, comparison })",
 );
 
-test("隨機範例的身高與體重互相對應，兩項都有一位非零小數", () => {
-  for (let i = 0; i < 1000; i++) {
-    const { height, weight } = randomMeasurements();
-    assert.ok(height >= 155 && height < 186);
-    assert.ok(Math.abs(weight - (64 + (height - 170) * 0.8)) < 6.5);
-    for (const [field, value] of Object.entries({ height, weight })) {
-      assert.match(String(value), /^\d+\.[1-9]$/);
-      assert.equal(parseMeasurement(String(value), field), value);
+test("隨機範例可取到 120 至 200 cm、35 至 110 kg 的上下限", () => {
+  const min = randomMeasurements(() => 0);
+  const max = randomMeasurements(() => 1 - Number.EPSILON);
+  assert.equal(min.height, 120);
+  assert.equal(min.weight, 35);
+  assert.equal(max.height, 200);
+  assert.equal(max.weight, 110);
+});
+
+test("每種範例身高的體重上下限都在範圍內，兩項都能以一位小數輸入", () => {
+  for (let i = 0; i <= 800; i++) {
+    for (const fraction of [0, 1 - Number.EPSILON]) {
+      const draws = [(i + 0.5) / 801, fraction];
+      const { height, weight } = randomMeasurements(() => draws.shift());
+      assert.equal(height, (1200 + i) / 10);
+      assert.ok(weight >= 35 && weight <= 110);
+      assert.ok(weight >= 19 * (height / 100) ** 2 && weight <= 28 * (height / 100) ** 2);
+      assert.equal(parseMeasurement(height.toFixed(1), "height"), height);
+      assert.equal(parseMeasurement(weight.toFixed(1), "weight"), weight);
     }
   }
 });
