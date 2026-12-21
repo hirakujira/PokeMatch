@@ -16,6 +16,8 @@
 
 ## 分享結果
 
+分享網站連結時，預覽圖使用 [assets/og-image.png](assets/og-image.png)（1200 × 630）。若部署網址改變，請同步更新 `index.html` 的 `og:url`、`og:image` 和 `twitter:image`。
+
 按「分享結果」可以預覽並下載 1080 × 1080 PNG，或複製文字。兩者都只包含寶可夢資料，不含使用者輸入的身高體重或差距。支援檔案分享的瀏覽器會額外顯示「分享圖片」，正式部署時請使用 HTTPS。
 
 直接開啟 `index.html` 時，若瀏覽器限制匯出本機素材，圖卡會以精靈球代替寶可夢插圖。透過上方的本機網站或部署後的網址開啟即可使用完整插圖。
@@ -25,6 +27,7 @@
 - 在專案根目錄執行 `node --test`，檢查圖鑑完整性、所有精確配對、資料順序、輸入格式與差異顯示。
 - [PokéAPI 的 CSV 資料夾](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv) 提供 `pokemon.csv`、`pokemon_species_names.csv` 與 `pokemon_types.csv`。將這三個檔案放在同一目錄，再執行 `python3 scripts/build-pokedex.py /path/to/csv` 即可重建 `pokedex.js`。腳本只使用 Python 標準函式庫。
 - [PokéAPI 圖片](https://github.com/PokeAPI/sprites/tree/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon) 依編號從左到右，由上而下排入 `assets/pokedex.webp`。每格 96 × 96 像素，共 41 欄、25 列。首頁另載入第 25 和 133 號的 PNG。圖片權利說明見 [原始授權檔](assets/PokeAPI-sprites-LICENCE.txt)。
+- GitHub 圖示來自 [Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/github.svg)。
 - 本機字型使用 [Fredoka](assets/fonts/Fredoka-OFL.txt) 和 [Chiron GoRound TC](assets/fonts/ChironGoRoundTC-OFL.txt) 的字元子集。兩張背景圖的生成設定見 [背景製作紀錄](assets/backgrounds.md)。
 
 ### 更新圓體字型

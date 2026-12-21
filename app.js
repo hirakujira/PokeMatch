@@ -209,7 +209,7 @@ function drawPokemon(ctx, atlas, col, row) {
 
 async function drawCardScene(ctx, col, row) {
   const meadow = new Image();
-  meadow.src = "assets/meadow.webp";
+  meadow.src = "assets/meadow-mobile.webp";
   const sparkle = new Image();
   sparkle.src = "assets/sparkle.svg";
   const ball = document.querySelector(".brand img");
@@ -218,10 +218,10 @@ async function drawCardScene(ctx, col, row) {
   const atlas = byId("portrait");
   await Promise.all([meadow, sparkle, ball, ruler, scale, atlas].map(image => image.decode()));
 
-  // 分開縮放天空和草地，讓角色腳下的陰影落在草地上。
-  const horizon = Math.round(meadow.height * 0.75);
-  ctx.drawImage(meadow, 0, 0, meadow.width, horizon, 0, 0, 1080, 706);
-  ctx.drawImage(meadow, 0, horizon, meadow.width, meadow.height - horizon, 0, 706, 1080, 374);
+  // 從直式背景偏下的位置裁出正方形，保留兩側的樹，讓陰影落在草地上。
+  const side = meadow.naturalWidth;
+  const top = Math.round((meadow.naturalHeight - side) * 0.78);
+  ctx.drawImage(meadow, 0, top, side, side, 0, 0, 1080, 1080);
   ctx.fillStyle = "#dcf6ff33";
   ctx.fillRect(0, 0, 1080, 1080);
   ctx.drawImage(ball, 368, 49, 58, 58);

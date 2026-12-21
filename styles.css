@@ -62,7 +62,7 @@ header {
   padding: 28px 3.6vw;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
 }
 
 .brand, .tool, .action, label, .amount, h3, .dialog-heading h2 {
@@ -72,6 +72,7 @@ header {
 }
 
 .brand {
+  margin-right: auto;
   gap: 11px;
   color: var(--ink);
   text-decoration: none;
@@ -94,6 +95,11 @@ header {
   padding: 0 17px;
   gap: 7px;
   font-size: 16px;
+}
+
+.github {
+  color: inherit;
+  text-decoration: none;
 }
 
 main {
@@ -438,6 +444,8 @@ dialog small { display: block; margin-top: 9px; color: #55697d; font-weight: 500
   .brand { font-size: 23px; gap: 6px; }
   .brand img { width: 29px; height: 29px; }
   .tool { font-size: 14px; height: 37px; border-width: 2px; padding-inline: 11px; }
+  .github { width: 37px; padding: 0; }
+  .github span { display: none; }
   .scene {
     --landscape: url("assets/meadow-mobile.webp");
     padding-inline: 16px;
@@ -468,6 +476,7 @@ dialog small { display: block; margin-top: 9px; color: #55697d; font-weight: 500
 }
 
 @media (max-width: 370px) {
+  header { padding-inline: 12px; gap: 7px; }
   .brand { font-size: 20px; }
   .panel { padding-inline: 15px; }
   .amount input { font-size: 26px; }
@@ -486,5 +495,5 @@ dialog small { display: block; margin-top: 9px; color: #55697d; font-weight: 500
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button { transition: none !important; }
+  button, .github { transition: none !important; }
 }
