@@ -1,6 +1,17 @@
 const minValue = 0.1;
 const maxValues = { height: 2000, weight: 999.9 };
 
+function randomMeasurements() {
+  // 小數位選 1 到 9，讓兩個欄位都能示範小數輸入。
+  const example = (min, max) => {
+    const integer = min + Math.floor(Math.random() * (max - min + 1));
+    return integer + (1 + Math.floor(Math.random() * 9)) / 10;
+  };
+  const height = example(155, 185);
+  const center = Math.round(64 + (height - 170) * 0.8);
+  return { height, weight: example(center - 5, center + 5) };
+}
+
 function normalizeMeasurement(value) {
   return value.normalize("NFKC").trim().replace(",", ".");
 }

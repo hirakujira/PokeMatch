@@ -8,9 +8,21 @@ const path = require("node:path");
 const source = ["pokedex.js", "match.js"]
   .map(file => fs.readFileSync(path.join(__dirname, "..", file), "utf8"))
   .join("\n");
-const { pokedex, capMeasurement, parseMeasurement, findClosest, comparison } = vm.runInNewContext(
-  source + "\n({ pokedex, capMeasurement, parseMeasurement, findClosest, comparison })",
+const { pokedex, randomMeasurements, capMeasurement, parseMeasurement, findClosest, comparison } = vm.runInNewContext(
+  source + "\n({ pokedex, randomMeasurements, capMeasurement, parseMeasurement, findClosest, comparison })",
 );
+
+test("隨機範例的身高與體重互相對應，兩項都有一位非零小數", () => {
+  for (let i = 0; i < 1000; i++) {
+    const { height, weight } = randomMeasurements();
+    assert.ok(height >= 155 && height < 186);
+    assert.ok(Math.abs(weight - (64 + (height - 170) * 0.8)) < 6.5);
+    for (const [field, value] of Object.entries({ height, weight })) {
+      assert.match(String(value), /^\d+\.[1-9]$/);
+      assert.equal(parseMeasurement(String(value), field), value);
+    }
+  }
+});
 
 test("全國圖鑑編號連續且每隻都有可用的資料", () => {
   assert.equal(pokedex.length, 1025);

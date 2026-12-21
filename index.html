@@ -67,7 +67,7 @@
           <div class="control">
             <button type="button" class="step minus" aria-label="減少身高" data-step="-1"></button>
             <div class="amount">
-              <input id="height" type="text" inputmode="decimal" value="170" required
+              <input id="height" type="text" inputmode="decimal" required
                 aria-describedby="height-unit height-error" enterkeyhint="next">
               <span id="height-unit">cm</span>
             </div>
@@ -80,7 +80,7 @@
           <div class="control">
             <button type="button" class="step minus" aria-label="減少體重" data-step="-1"></button>
             <div class="amount">
-              <input id="weight" type="text" inputmode="decimal" value="60" required
+              <input id="weight" type="text" inputmode="decimal" required
                 aria-describedby="weight-unit weight-error" enterkeyhint="done">
               <span id="weight-unit">kg</span>
             </div>
@@ -117,24 +117,54 @@
           </div>
         </div>
         <div class="result-tools">
-          <button class="action secondary" id="copy">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="13" rx="2"/>
-              <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9q0 2 2 2"/>
-            </svg>
-            <span aria-live="polite">複製結果</span>
-          </button>
-          <button class="action primary" id="again">
+          <button class="action secondary" id="again">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 11a8.3 8.3 0 1 1 1.2 6M4 5v6h6"/>
             </svg>
             重新配對
           </button>
+          <button class="action primary" id="share" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/>
+            </svg>
+            分享結果
+          </button>
         </div>
-        <textarea id="copy-text" readonly hidden aria-label="配對結果，請手動複製"></textarea>
       </section>
     </main>
   </div>
+  <dialog id="share-dialog" aria-labelledby="share-title" class="panel">
+    <div class="dialog-heading">
+      <h2 id="share-title"><img src="assets/ball.svg" alt="">分享結果</h2>
+      <button class="close" aria-label="關閉分享" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <img id="preview" hidden alt="配對結果預覽">
+    <p id="share-status" role="status"></p>
+    <div class="result-tools" id="image-tools" hidden>
+      <a class="action secondary" id="download" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+        </svg>
+        下載圖片
+      </a>
+      <button class="action primary" id="share-image">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/>
+        </svg>
+        分享圖片
+      </button>
+    </div>
+    <button id="copy">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="8" y="8" width="12" height="13" rx="2"/>
+        <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9q0 2 2 2"/>
+      </svg>
+      <span aria-live="polite">複製文字結果</span>
+    </button>
+    <textarea id="copy-text" readonly hidden aria-label="配對結果，請手動複製"></textarea>
+  </dialog>
   <dialog id="instructions" aria-labelledby="help-title" class="panel">
     <div class="dialog-heading">
       <h2 id="help-title"><img src="assets/ball.svg" alt="">配對說明</h2>
