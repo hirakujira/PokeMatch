@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PokéMatch ｜ 你最像哪隻寶可夢？</title>
+  <meta name="description" content="輸入身高和體重，從全國圖鑑 1,025 隻寶可夢中，找出和你最接近的夥伴。">
+  <meta name="theme-color" content="#6bccff">
+  <link rel="icon" href="assets/ball.svg">
+  <link rel="preload" as="image" media="(min-width: 541px)" href="assets/meadow.webp">
+  <link rel="preload" as="image" media="(max-width: 540px)" href="assets/meadow-mobile.webp">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="pokedex.js"></script>
+  <script defer src="match.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="scene">
+    <header>
+      <a class="brand" href="./index.html" aria-label="PokéMatch 首頁">
+        <img src="assets/ball.svg" width="40" height="40" alt="">PokéMatch
+      </a>
+      <div class="tools">
+        <button class="tool" id="help" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/>
+            <path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.3c-1 .6-1.5 1-1.5 2.1M12 16.6v.1"/>
+          </svg>
+          配對說明
+        </button>
+        <button class="tool round" id="sound" aria-label="音效" aria-pressed="false" title="開啟音效">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+            <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+            <path class="audible" d="M16 9q2.5 3 0 6m3-9q5 6 0 12"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="friends" aria-hidden="true">
+      <div class="friend pika">
+        <svg class="emotion" viewBox="0 0 15 19" shape-rendering="crispEdges">
+          <path fill="#1c304c" d="M5 0h6v1h1v5h-1v3h-1v3H5V9H4V6H3V1h2zM5 13h5v5H5z"/>
+          <path fill="#ffdb44" d="M5 2h5v4H9v3H8v1H7V8H6V5H5zM6 14h3v3H6z"/>
+        </svg>
+        <img src="assets/pikachu.png" alt="">
+      </div>
+      <div class="friend eevee">
+        <svg class="emotion" viewBox="0 0 15 13" shape-rendering="crispEdges">
+          <path fill="#1c304c" d="M2 0h4v1h1v1h1V1h1V0h4v1h1v1h1v4h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v-1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/>
+          <path fill="#ff565d" d="M2 1h4v1h1v1h1V2h1V1h4v1h1v4h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v-1H6v-1H5V9H4V8H3V7H2V6H1V2h1z"/>
+          <path fill="#fff" d="M3 2h2v1H4v1H3v1H2V3h1z"/>
+        </svg>
+        <img src="assets/eevee.png" alt="">
+      </div>
+    </div>
+
+    <main>
+      <div class="intro">
+        <h1><span id="headline">你最像哪隻<em>寶可夢</em>？</span></h1>
+        <p id="subtitle">輸入身高和體重，找出和你最接近的寶可夢！</p>
+      </div>
+      <form id="measurements" class="panel" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="height"><img src="assets/ruler.svg" alt="">身高</label>
+          <div class="control">
+            <button type="button" class="step minus" aria-label="減少身高" data-step="-1"></button>
+            <div class="amount">
+              <input id="height" type="text" inputmode="decimal" value="170" required
+                aria-describedby="height-unit height-error" enterkeyhint="next">
+              <span id="height-unit">cm</span>
+            </div>
+            <button type="button" class="step plus" aria-label="增加身高" data-step="1"></button>
+          </div>
+          <p id="height-error" class="error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="weight"><img src="assets/scale.svg" alt="">體重</label>
+          <div class="control">
+            <button type="button" class="step minus" aria-label="減少體重" data-step="-1"></button>
+            <div class="amount">
+              <input id="weight" type="text" inputmode="decimal" value="60" required
+                aria-describedby="weight-unit weight-error" enterkeyhint="done">
+              <span id="weight-unit">kg</span>
+            </div>
+            <button type="button" class="step plus" aria-label="增加體重" data-step="1"></button>
+          </div>
+          <p id="weight-error" class="error" role="alert"></p>
+        </div>
+        <button type="submit" class="action primary">
+          <img src="assets/ball.svg" alt="">開始配對
+        </button>
+      </form>
+
+      <section class="panel result" id="result" aria-labelledby="name" hidden>
+        <div class="identity">
+          <div class="portrait">
+            <img id="portrait" src="assets/pokedex.webp" alt="" fetchpriority="low">
+          </div>
+          <div>
+            <p id="number"></p>
+            <h2 id="name" tabindex="-1"></h2>
+            <div id="types"></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div>
+            <h3><img src="assets/ruler.svg" alt="">身高</h3>
+            <p><strong id="match-height"></strong> cm</p>
+            <span id="height-diff"></span>
+          </div>
+          <div>
+            <h3><img src="assets/scale.svg" alt="">體重</h3>
+            <p><strong id="match-weight"></strong> kg</p>
+            <span id="weight-diff"></span>
+          </div>
+        </div>
+        <div class="result-tools">
+          <button class="action secondary" id="copy">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="13" rx="2"/>
+              <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9q0 2 2 2"/>
+            </svg>
+            <span aria-live="polite">複製結果</span>
+          </button>
+          <button class="action primary" id="again">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 11a8.3 8.3 0 1 1 1.2 6M4 5v6h6"/>
+            </svg>
+            重新配對
+          </button>
+        </div>
+        <textarea id="copy-text" readonly hidden aria-label="配對結果，請手動複製"></textarea>
+      </section>
+    </main>
+  </div>
+  <dialog id="instructions" aria-labelledby="help-title" class="panel">
+    <div class="dialog-heading">
+      <h2 id="help-title"><img src="assets/ball.svg" alt="">配對說明</h2>
+      <button class="close" aria-label="關閉說明" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <p>點選數字，輸入身高和體重，再按「開始配對」。身高最高 2,000 公分，體重最重 999.9 公斤，兩項都可以輸入到小數點後一位。</p>
+    <p>從全國圖鑑 1,025 隻寶可夢的預設形態中，比較身高和體重與你各差百分之幾。兩項權重相同，差距的平方和越小就越接近。</p>
+    <p>如果有多隻寶可夢同樣接近，只會顯示全國圖鑑編號最小的那一隻。</p>
+    <p>身高與體重只在這台裝置上計算，網站不會儲存或上傳你的資料。</p>
+    <footer>
+      <a href="https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv" target="_blank" rel="noopener noreferrer">PokéAPI 圖鑑資料</a> ・
+      <a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">圖片來源</a>
+      <small>Pokémon © Nintendo / Creatures Inc. / GAME FREAK inc.</small>
+    </footer>
+  </dialog>
+</body>
+</html>
