@@ -37,9 +37,9 @@ function parseMeasurement(value, field) {
   return number >= minValue && number <= maxValues[field] ? number : null;
 }
 
-function findClosest(height, weight, entries) {
+function findClosest(height, weight, entries, random = Math.random) {
   let bestDistance = Infinity;
-  let closest;
+  let closest = [];
 
   for (const pokemon of entries) {
     // 兩項各自除以輸入值，讓相同百分比的差距具有相同權重。
@@ -48,14 +48,16 @@ function findClosest(height, weight, entries) {
       (pokemon.weight - weight) / weight,
     );
 
-    // 同分時保留全國圖鑑編號最小的一隻，不依賴資料排列順序。
-    const tied = Math.abs(distance - bestDistance) < 1e-12;
-    if (!closest || (tied ? pokemon.id < closest.id : distance < bestDistance)) {
+    // 容許浮點運算的微小誤差，保留所有並列最接近的寶可夢。
+    if (Math.abs(distance - bestDistance) < 1e-12) {
+      closest.push(pokemon);
+    } else if (distance < bestDistance) {
       bestDistance = distance;
-      closest = pokemon;
+      closest = [pokemon];
     }
   }
-  return closest;
+  if (closest.length < 2) return closest[0];
+  return closest[Math.floor(random() * closest.length)];
 }
 
 function comparison(actual, input, taller, shorter, unit) {

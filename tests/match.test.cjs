@@ -44,23 +44,41 @@ test("全國圖鑑編號連續且每隻都有可用的資料", () => {
   });
 });
 
-test("每組身高體重都只選編號最小的寶可夢，順序顛倒也一樣", () => {
-  const reversed = [...pokedex].reverse();
-  const lowestId = new Map();
-  for (const { height, weight, id } of pokedex) {
-    const key = height + "/" + weight;
-    if (!lowestId.has(key)) lowestId.set(key, id);
-    assert.equal(findClosest(height, weight, reversed).id, lowestId.get(key), key);
+test("每組身高體重完全相同的寶可夢都有相同機會被選中", () => {
+  const groups = new Map();
+  for (const pokemon of pokedex) {
+    const key = pokemon.height + "/" + pokemon.weight;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(pokemon);
   }
-  assert.equal(findClosest(40, 6, pokedex).name, "皮卡丘");
-  assert.equal(findClosest(50, 9, pokedex).name, "傑尼龜");
-  assert.equal(findClosest(30, 6.5, pokedex).name, "伊布");
+  for (const group of groups.values()) {
+    const { height, weight } = group[0];
+    for (const [i, pokemon] of group.entries()) {
+      const draw = () => (i + 0.5) / group.length;
+      assert.equal(findClosest(height, weight, pokedex, draw), pokemon);
+    }
+  }
+});
+
+test("身高體重不同但距離相同時，只在並列最接近的候選中隨機選擇", () => {
+  const entries = [
+    { id: 1, height: 120, weight: 50 },
+    { id: 2, height: 180, weight: 50 },
+    { id: 3, height: 150, weight: 45 },
+    { id: 4, height: 165, weight: 50 },
+  ];
+  for (const order of [entries, [...entries].reverse()]) {
+    const first = findClosest(150, 50, order, () => 0);
+    const last = findClosest(150, 50, order, () => 1 - Number.EPSILON);
+    assert.deepEqual([first.id, last.id].sort(), [3, 4]);
+  }
 });
 
 test("兩個數值都參與配對，換單位不影響結果", () => {
   assert.equal(findClosest(170, 60, pokedex).name, "代歐奇希斯");
   assert.equal(findClosest(170, 90.5, pokedex).name, "噴火龍");
-  assert.equal(findClosest(165, 55, pokedex).id, 42);
+  assert.equal(findClosest(165, 55, pokedex, () => 0).id, 42);
+  assert.equal(findClosest(165, 55, pokedex, () => 0.5).id, 73);
   const inMeters = pokedex.map(entry => ({ ...entry, height: entry.height / 100 }));
   assert.equal(findClosest(1.75, 70, inMeters).id, findClosest(175, 70, pokedex).id);
 });
