@@ -7,7 +7,7 @@
 
 @font-face {
   font-family: Chiron;
-  src: url("assets/fonts/ChironGoRoundTC.woff2") format("woff2");
+  src: url("assets/fonts/ChironGoRoundTC.woff2?v=2") format("woff2");
   font-weight: 600 900;
   font-display: swap;
 }
@@ -65,7 +65,7 @@ header {
   justify-content: space-between;
 }
 
-.brand, .tool, .tools, .action, label, .amount, h3, .dialog-heading h2 {
+.brand, .tool, .action, label, .amount, h3, .dialog-heading h2 {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,7 +80,6 @@ header {
   font-weight: 700;
 }
 
-.tools { gap: 14px; }
 .tool, .action, .step {
   background: white;
   border: 2.5px solid var(--ink);
@@ -96,9 +95,6 @@ header {
   gap: 7px;
   font-size: 16px;
 }
-
-.round { width: 44px; padding: 0; }
-[aria-pressed="false"] .audible, [aria-pressed="true"] .muted { display: none; }
 
 main {
   display: grid;
@@ -219,7 +215,7 @@ label img, h3 img { width: 26px; height: 26px; }
   padding-top: 2px;
 }
 .amount input {
-  width: 3.3ch;
+  width: 5.35ch;
   max-width: calc(100% - 40px);
   min-width: 1ch;
   text-align: center;
@@ -349,8 +345,10 @@ form .action { margin-top: 30px; }
 .result-tools svg { width: 21px; }
 #download { color: inherit; text-decoration: none; }
 #share-dialog { max-width: 460px; padding-block: 18px 22px; }
+#share-dialog[aria-busy="true"] :is(#preview, #image-tools) { visibility: hidden; }
 #preview {
   display: block;
+  max-width: 100%;
   width: min(100%, max(180px, 100svh - 300px));
   aspect-ratio: 1;
   margin: 14px auto 0;
@@ -374,7 +372,19 @@ form .action { margin-top: 30px; }
 #copy:hover { text-decoration: underline; }
 #copy-text { width: 100%; margin-top: 18px; resize: none; }
 
+dialog:not([open]) { display: none; }
 dialog::backdrop { background: #10203980; }
+dialog.fallback[open] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  height: fit-content;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  overflow: auto;
+  box-shadow: 0 5px 0 var(--ink), 0 0 0 100vmax #10203980;
+}
 dialog.panel { width: min(480px, 100% - 32px); padding: 26px 30px 32px; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; }
 .dialog-heading h2 { gap: 10px; font-size: 23px; }
@@ -414,11 +424,9 @@ dialog small { display: block; margin-top: 9px; color: #55697d; font-weight: 500
     background-size: 100% 100%, max(100%, 106svh) 100%;
   }
   header { padding: 22px 5vw; }
-  .tools { gap: 10px; }
   .brand { font-size: 26px; gap: 8px; }
   .brand img { width: 32px; height: 32px; }
   .tool { height: 40px; padding: 0 13px; font-size: 15px; gap: 5px; }
-  .round { width: 40px; padding: 0; }
   main { gap: 26px; }
   h1 { font-size: min(8.1vw, 54px); }
   .intro p { font-size: min(3.9vw, 18px); letter-spacing: .01em; margin-top: 13px; }
@@ -429,9 +437,7 @@ dialog small { display: block; margin-top: 9px; color: #55697d; font-weight: 500
   header { padding: 20px 18px; }
   .brand { font-size: 23px; gap: 6px; }
   .brand img { width: 29px; height: 29px; }
-  .tools { gap: 8px; }
   .tool { font-size: 14px; height: 37px; border-width: 2px; padding-inline: 11px; }
-  .round { width: 37px; padding: 0; }
   .scene {
     --landscape: url("assets/meadow-mobile.webp");
     padding-inline: 16px;
@@ -463,7 +469,6 @@ dialog small { display: block; margin-top: 9px; color: #55697d; font-weight: 500
 
 @media (max-width: 370px) {
   .brand { font-size: 20px; }
-  .tool:not(.round) svg { display: none; }
   .panel { padding-inline: 15px; }
   .amount input { font-size: 26px; }
   .stats span { font-size: 12px; }

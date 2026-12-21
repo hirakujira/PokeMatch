@@ -9,10 +9,10 @@
   <link rel="icon" href="assets/ball.svg">
   <link rel="preload" as="image" media="(min-width: 541px)" href="assets/meadow.webp">
   <link rel="preload" as="image" media="(max-width: 540px)" href="assets/meadow-mobile.webp">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script defer src="pokedex.js"></script>
-  <script defer src="match.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="match.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <div class="scene">
@@ -20,22 +20,13 @@
       <a class="brand" href="./index.html" aria-label="PokéMatch 首頁">
         <img src="assets/ball.svg" width="40" height="40" alt="">PokéMatch
       </a>
-      <div class="tools">
-        <button class="tool" id="help" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5"/>
-            <path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.3c-1 .6-1.5 1-1.5 2.1M12 16.6v.1"/>
-          </svg>
-          配對說明
-        </button>
-        <button class="tool round" id="sound" aria-label="音效" aria-pressed="false" title="開啟音效">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
-            <path class="muted" d="m16 10 5 5m0-5-5 5"/>
-            <path class="audible" d="M16 9q2.5 3 0 6m3-9q5 6 0 12"/>
-          </svg>
-        </button>
-      </div>
+      <button class="tool" id="help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/>
+          <path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.3c-1 .6-1.5 1-1.5 2.1M12 16.6v.1"/>
+        </svg>
+        配對說明
+      </button>
     </header>
 
     <div class="friends" aria-hidden="true">
@@ -67,7 +58,7 @@
           <div class="control">
             <button type="button" class="step minus" aria-label="減少身高" data-step="-1"></button>
             <div class="amount">
-              <input id="height" type="text" inputmode="decimal" required
+              <input id="height" type="text" inputmode="decimal" value="170.5" required
                 aria-describedby="height-unit height-error" enterkeyhint="next">
               <span id="height-unit">cm</span>
             </div>
@@ -80,7 +71,7 @@
           <div class="control">
             <button type="button" class="step minus" aria-label="減少體重" data-step="-1"></button>
             <div class="amount">
-              <input id="weight" type="text" inputmode="decimal" required
+              <input id="weight" type="text" inputmode="decimal" value="64.2" required
                 aria-describedby="weight-unit weight-error" enterkeyhint="done">
               <span id="weight-unit">kg</span>
             </div>

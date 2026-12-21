@@ -5,7 +5,6 @@ const form = byId("measurements");
 const result = byId("result");
 const fields = [byId("height"), byId("weight")];
 const instructions = byId("instructions");
-const sound = byId("sound");
 const headline = byId("headline");
 const subtitle = byId("subtitle");
 const originalTitle = headline.innerHTML;
@@ -26,41 +25,39 @@ const typeColors = {
   惡: "#d3c7be", 妖精: "#ffd4ef",
 };
 
-let audio;
-function play(...notes) {
-  if (sound.ariaPressed !== "true") return;
-  audio ??= new AudioContext();
-  if (audio.state === "suspended") audio.resume();
-  notes.forEach((frequency, i) => {
-    const oscillator = audio.createOscillator();
-    const volume = audio.createGain();
-    const start = audio.currentTime + i * 0.09;
-    oscillator.type = "square";
-    oscillator.frequency.value = frequency;
-    volume.gain.setValueAtTime(0.035, start);
-    volume.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
-    oscillator.connect(volume).connect(audio.destination);
-    oscillator.start(start);
-    oscillator.stop(start + 0.16);
-  });
+function openDialog(dialog) {
+  if (typeof dialog.showModal === "function") {
+    dialog.showModal();
+    return;
+  }
+  dialog.classList.add("fallback");
+  dialog.setAttribute("open", "");
+  document.querySelector(".scene").inert = true;
+  dialog.querySelector(".close").focus();
 }
 
-sound.hidden = !window.AudioContext;
-sound.addEventListener("click", () => {
-  const enable = sound.ariaPressed !== "true";
-  sound.ariaPressed = String(enable);
-  sound.title = enable ? "關閉音效" : "開啟音效";
-  play(523, 784);
-});
+function closeDialog(dialog) {
+  if (!dialog.classList.contains("fallback")) {
+    dialog.close();
+    return;
+  }
+  dialog.removeAttribute("open");
+  document.querySelector(".scene").inert = false;
+  dialog.dispatchEvent(new Event("close"));
+  byId(dialog === instructions ? "help" : "share").focus();
+}
 
-byId("help").addEventListener("click", () => instructions.showModal());
+byId("help").addEventListener("click", () => openDialog(instructions));
 for (const dialog of [instructions, shareDialog]) {
-  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+  dialog.querySelector(".close").addEventListener("click", () => closeDialog(dialog));
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && dialog.classList.contains("fallback")) closeDialog(dialog);
+  });
   dialog.addEventListener("click", (event) => {
     if (event.target !== dialog) return;
     const { left, right, top, bottom } = dialog.getBoundingClientRect();
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-      dialog.close();
+      closeDialog(dialog);
     }
   });
 }
@@ -78,11 +75,11 @@ function stepValue(input, amount) {
   const next = Math.min(maxValues[input.id], Math.max(minValue, current + amount));
   input.value = String(Math.round(next * 10) / 10);
   updateField(input);
-  play(amount > 0 ? 587 : 440);
 }
 
 const defaults = randomMeasurements();
 for (const input of fields) {
+  // 只換掉尚未編輯的預設值，保留使用者在載入期間輸入的數字。
   input.defaultValue = defaults[input.id].toFixed(1);
   updateField(input);
   input.addEventListener("input", () => updateField(input));
@@ -158,7 +155,6 @@ form.addEventListener("submit", (event) => {
     return;
   }
   showResult(findClosest(height, weight, pokedex), height, weight);
-  play(523, 659, 784, 1047);
 });
 
 byId("again").addEventListener("click", () => {
@@ -167,7 +163,6 @@ byId("again").addEventListener("click", () => {
   result.hidden = true;
   form.hidden = false;
   byId("height").focus();
-  play(659, 523);
 });
 
 byId("copy").addEventListener("click", async () => {
@@ -175,7 +170,6 @@ byId("copy").addEventListener("click", async () => {
     await navigator.clipboard.writeText(copyText.value);
     copyLabel.textContent = "已複製";
     copyText.hidden = true;
-    play(784);
   } catch {
     copyText.hidden = false;
     copyText.select();
@@ -287,7 +281,8 @@ async function makeShareCard(pokemon, col, row) {
 
   function panel(x, y, width, height, radius, color, outline = false) {
     ctx.beginPath();
-    ctx.roundRect(x, y, width, height, radius);
+    if (ctx.roundRect) ctx.roundRect(x, y, width, height, radius);
+    else ctx.rect(x, y, width, height);
     ctx.fillStyle = color;
     ctx.fill();
     if (outline) {
@@ -335,11 +330,25 @@ async function makeShareCard(pokemon, col, row) {
 let shareFile;
 let currentCard;
 
+function clearShareCard() {
+  currentCard = null;
+  shareFile = null;
+  byId("image-tools").hidden = true;
+  preview.hidden = true;
+  if (download.hasAttribute("href")) URL.revokeObjectURL(download.href);
+  download.removeAttribute("href");
+  preview.removeAttribute("src");
+}
+
 async function openShare(pokemon, col, row) {
+  clearShareCard();
   copyLabel.textContent = "複製文字結果";
   copyText.hidden = true;
   shareStatus.textContent = "正在產生圖片…";
-  shareDialog.showModal();
+  shareDialog.setAttribute("aria-busy", "true");
+  preview.hidden = false;
+  byId("image-tools").hidden = false;
+  openDialog(shareDialog);
   const card = makeShareCard(pokemon, col, row);
   currentCard = card;
   try {
@@ -353,12 +362,14 @@ async function openShare(pokemon, col, row) {
     shareImage.hidden = !(navigator.share && navigator.canShare?.({ files: [shareFile] }));
     download.classList.toggle("primary", shareImage.hidden);
     download.classList.toggle("secondary", !shareImage.hidden);
-    preview.hidden = false;
-    byId("image-tools").hidden = false;
     shareStatus.textContent = "圖片只顯示寶可夢的資料。";
   } catch {
     if (currentCard !== card) return;
+    preview.hidden = true;
+    byId("image-tools").hidden = true;
     shareStatus.textContent = "圖片產生失敗，請稍後再試或複製文字結果。";
+  } finally {
+    if (currentCard === card) shareDialog.removeAttribute("aria-busy");
   }
 }
 
@@ -375,11 +386,6 @@ shareImage.addEventListener("click", async () => {
 });
 
 shareDialog.addEventListener("close", () => {
-  currentCard = null;
-  shareFile = null;
-  byId("image-tools").hidden = true;
-  preview.hidden = true;
-  if (download.hasAttribute("href")) URL.revokeObjectURL(download.href);
-  download.removeAttribute("href");
-  preview.removeAttribute("src");
+  // 原生 close 事件可能在下次開啟後才送達，此時不能清除新圖卡。
+  if (!shareDialog.hasAttribute("open")) clearShareCard();
 });
